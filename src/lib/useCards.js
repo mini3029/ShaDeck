@@ -9,7 +9,8 @@ export function useCards() {
 
   useEffect(() => {
     let cancelled = false
-    fetch(CARDS_URL)
+    // 카드 데이터 갱신 후 예전 캐시가 쓰이지 않도록 매번 서버에 변경 여부를 확인(변경 없으면 304)
+    fetch(CARDS_URL, { cache: 'no-cache' })
       .then((res) => {
         if (!res.ok) throw new Error(`HTTP ${res.status}`)
         return res.json()

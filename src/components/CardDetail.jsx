@@ -67,7 +67,9 @@ function CardDetailBody({ card, byId, onOpenCard }) {
   const [showEvo, setShowEvo] = useState(false)
 
   const cls = CLASS_BY_ID[card.class]
-  const image = showEvo && card.evoImage ? card.evoImage : card.image
+  const evolved = showEvo && Boolean(card.evoImage)
+  const image = evolved ? card.evoImage : card.image
+  const flavour = evolved && card.evoFlavour ? card.evoFlavour : card.flavour
   const glossary = glossaryFor(card)
   const related = (card.related ?? []).map((id) => byId.get(id)).filter(Boolean)
   const skillProps = { links: card.links, selfId: card.id, onOpenCard }
@@ -153,7 +155,7 @@ function CardDetailBody({ card, byId, onOpenCard }) {
           </section>
         )}
 
-        {card.flavour && <blockquote className="flavour">{card.flavour}</blockquote>}
+        {flavour && <blockquote className="flavour">{flavour}</blockquote>}
         {card.cv && <p className="cv">CV {card.cv}</p>}
       </div>
 
