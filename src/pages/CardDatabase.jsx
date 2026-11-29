@@ -2,7 +2,7 @@ import { useDeferredValue, useMemo, useState } from 'react'
 import CardDetail from '../components/CardDetail'
 import CardGrid from '../components/CardGrid'
 import FilterPanel, { SearchBox } from '../components/FilterPanel'
-import { EMPTY_FILTERS, filterCards, isFiltered } from '../lib/filterCards'
+import { EMPTY_FILTERS, filterCards, isFiltered, tribeOptions } from '../lib/filterCards'
 
 export default function CardDatabase({ cards, byId }) {
   const [filters, setFilters] = useState(EMPTY_FILTERS)
@@ -11,6 +11,7 @@ export default function CardDatabase({ cards, byId }) {
   const [history, setHistory] = useState([])
   const deferredFilters = useDeferredValue(filters)
 
+  const tribes = useMemo(() => tribeOptions(cards), [cards])
   const visible = useMemo(() => filterCards(cards, deferredFilters), [cards, deferredFilters])
   const reset = () => setFilters(EMPTY_FILTERS)
   const current = history.length ? byId.get(history[history.length - 1]) : null
@@ -33,6 +34,7 @@ export default function CardDatabase({ cards, byId }) {
           filters={filters}
           onChange={setFilters}
           open={filtersOpen}
+          tribes={tribes}
         />
       </div>
 

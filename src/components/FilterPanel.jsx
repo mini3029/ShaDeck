@@ -38,7 +38,7 @@ export function SearchBox({ value, onChange }) {
   )
 }
 
-export default function FilterPanel({ id, filters, onChange, open }) {
+export default function FilterPanel({ id, filters, onChange, open, tribes }) {
   const set = (key, value) => onChange({ ...filters, [key]: value })
 
   return (
@@ -75,6 +75,15 @@ export default function FilterPanel({ id, filters, onChange, open }) {
         selected={filters.types}
         onToggle={(v) => set('types', toggle(filters.types, v))}
       />
+
+      {tribes.length > 0 && (
+        <ChipGroup
+          legend="종족"
+          options={tribes}
+          selected={filters.tribes}
+          onToggle={(v) => set('tribes', toggle(filters.tribes, v))}
+        />
+      )}
 
       <ChipGroup
         legend="레어도"
