@@ -1,21 +1,49 @@
 :root {
-  font-family: system-ui, 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
-  color: #e8e6f0;
-  background: #14121c;
+  --ink: #191c2c;
+  --ink-raised: #222639;
+  --ink-line: #33384f;
+  --parchment: #ece6d6;
+  --muted: #9b99ab;
+  --gold: #cfa95e;
+
+  --font-display: 'Nanum Myeongjo', 'Batang', serif;
+  --font-ui: 'IBM Plex Sans KR', 'Malgun Gothic', system-ui, sans-serif;
+
+  font-family: var(--font-ui);
+  font-size: 15px;
+  line-height: 1.55;
+  color: var(--parchment);
+  background: var(--ink);
+  color-scheme: dark;
+  -webkit-font-smoothing: antialiased;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
 }
 
 body {
   margin: 0;
 }
 
-.app {
-  max-width: 1200px;
-  margin: 0 auto;
-  padding: 2rem 1rem;
+button {
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
 }
 
-.disclaimer {
-  margin-top: 3rem;
-  font-size: 0.8rem;
-  opacity: 0.6;
+:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition: none !important;
+    animation: none !important;
+  }
 }

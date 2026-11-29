@@ -22,7 +22,10 @@ npm run dev
 pip install requests
 python scripts/db_crawl.py    # raw/shadowverse_wb_total_db.json 생성
 python scripts/img_crawl.py   # raw/shadowverse_images/ 에 카드 이미지 저장 (선택)
+python scripts/build_cards.py # public/data/cards.json 생성 (사이트가 사용하는 데이터)
 ```
+
+카드 이미지는 공식 이미지 서버에서 직접 불러옵니다.
 
 ## 폴더 구조
 
@@ -30,7 +33,7 @@ python scripts/img_crawl.py   # raw/shadowverse_images/ 에 카드 이미지 저
 scripts/    데이터 수집·가공 스크립트
 raw/        원본 크롤링 데이터 (gitignore)
 src/        웹사이트 소스
-public/     정적 파일
+public/     정적 파일 (data/cards.json 포함)
 ```
 
 ## 면책 조항
