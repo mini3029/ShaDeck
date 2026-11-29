@@ -114,7 +114,11 @@ function CardDetailBody({ card, byId, onOpenCard }) {
                 key={label}
                 type="button"
                 aria-pressed={styleIndex === i}
-                onClick={() => setStyleIndex(i)}
+                onClick={() => {
+                  // 스타일을 바꾸면 진화 전 이미지부터 보여 준다
+                  setStyleIndex(i)
+                  setShowEvo(false)
+                }}
               >
                 {label}
               </button>
@@ -125,7 +129,6 @@ function CardDetailBody({ card, byId, onOpenCard }) {
 
       <div className="detail-text">
         <h2 id="card-detail-name">{view.name}</h2>
-        {view.name !== card.name && <p className="original-name">{card.name}의 다른 스타일</p>}
         <dl className="detail-meta">
           <div>
             <dt>클래스</dt>
