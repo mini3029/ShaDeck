@@ -586,10 +586,47 @@
   color: var(--muted);
 }
 
-.cv {
+.credits {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1.25rem;
   margin: 1rem 0 0;
   font-size: 0.85rem;
   color: var(--muted);
+}
+
+.original-name {
+  margin: -0.6rem 0 1rem;
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+
+/* 일러스트 스타일 선택 */
+.style-picker {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.35rem;
+  margin-top: 0.6rem;
+}
+
+.style-picker button {
+  padding: 0.25rem 0.75rem;
+  font-size: 0.82rem;
+  color: var(--muted);
+  background: none;
+  border: 1px solid var(--ink-line);
+  border-radius: 4px;
+}
+
+.style-picker button:hover {
+  color: var(--parchment);
+  border-color: var(--muted);
+}
+
+.style-picker button[aria-pressed='true'] {
+  color: var(--parchment);
+  border-color: var(--gold);
 }
 
 /* 키워드 설명: 본문 옆 칸 */

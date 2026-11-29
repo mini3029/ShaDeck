@@ -41,6 +41,27 @@ def evo_info(evo):
     return {}
 
 
+# 다른 스타일(일러스트 바리에이션) 필드 → cards.json 키. 빈 값은 원래 카드 값을 그대로 쓰므로 생략한다.
+STYLE_FIELDS = {
+    "hash": "image",
+    "evo_hash": "evoImage",
+    "name": "name",
+    "cv": "cv",
+    "illustrator": "illustrator",
+    "flavour_text": "flavour",
+    "evo_flavour_text": "evoFlavour",
+}
+
+
+def convert_styles(style_list):
+    styles = []
+    for style in style_list or []:
+        converted = {key: style[field] for field, key in STYLE_FIELDS.items() if style.get(field)}
+        if converted.get("image"):
+            styles.append(converted)
+    return styles
+
+
 def build_links(texts, related_ids, ids_by_name, keyword_names):
     """능력 텍스트에 나오는 카드 이름 키워드 → 카드 ID.
 
@@ -115,6 +136,8 @@ def convert(card, meta, ids_by_name, keyword_names):
             result["evoImage"] = evo["card_image_hash"]
         if evo.get("flavour_text"):
             result["evoFlavour"] = evo["flavour_text"]
+    if c.get("illustrator"):
+        result["illustrator"] = c["illustrator"]
     if tribes:
         result["tribes"] = tribes
     if related:
@@ -123,6 +146,9 @@ def convert(card, meta, ids_by_name, keyword_names):
         result["effects"] = effects
     if links:
         result["links"] = links
+    styles = convert_styles(card.get("style_card_list"))
+    if styles:
+        result["styles"] = styles
     return result
 
 

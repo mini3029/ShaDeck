@@ -63,13 +63,32 @@ export default function CardDetail({ card, byId, canGoBack, onBack, onOpenCard, 
   )
 }
 
+// 선택한 스타일의 값으로 덮어쓴 표시용 카드. 스타일에 없는 항목은 원래 카드 값을 쓴다.
+// 단, 일러스트레이터는 그림이 다르므로 원래 카드 값을 쓰지 않는다(스타일에 있을 때만 표시).
+function applyStyle(card, style) {
+  if (!style) return card
+  return {
+    ...card,
+    name: style.name ?? card.name,
+    image: style.image,
+    evoImage: style.evoImage ?? card.evoImage,
+    flavour: style.flavour ?? card.flavour,
+    evoFlavour: style.evoFlavour ?? card.evoFlavour,
+    cv: style.cv ?? card.cv,
+    illustrator: style.illustrator,
+  }
+}
+
 function CardDetailBody({ card, byId, onOpenCard }) {
   const [showEvo, setShowEvo] = useState(false)
+  // 0 = 기본 일러스트, 1~ = card.styles[n-1]
+  const [styleIndex, setStyleIndex] = useState(0)
 
   const cls = CLASS_BY_ID[card.class]
-  const evolved = showEvo && Boolean(card.evoImage)
-  const image = evolved ? card.evoImage : card.image
-  const flavour = evolved && card.evoFlavour ? card.evoFlavour : card.flavour
+  const view = applyStyle(card, card.styles?.[styleIndex - 1])
+  const evolved = showEvo && Boolean(view.evoImage)
+  const image = evolved ? view.evoImage : view.image
+  const flavour = evolved && view.evoFlavour ? view.evoFlavour : view.flavour
   const glossary = glossaryFor(card)
   const related = (card.related ?? []).map((id) => byId.get(id)).filter(Boolean)
   const skillProps = { links: card.links, selfId: card.id, onOpenCard }
@@ -77,7 +96,7 @@ function CardDetailBody({ card, byId, onOpenCard }) {
   return (
     <div className={`detail-body${glossary.length ? ' has-glossary' : ''}`}>
       <div className="detail-art">
-        <img src={imageUrl(image)} alt={card.name} width="530" height="687" />
+        <img src={imageUrl(image)} alt={view.name} width="530" height="687" />
         {card.evoImage && (
           <div className="evo-switch" role="group" aria-label="카드 상태">
             <button type="button" aria-pressed={!showEvo} onClick={() => setShowEvo(false)}>
@@ -88,10 +107,25 @@ function CardDetailBody({ card, byId, onOpenCard }) {
             </button>
           </div>
         )}
+        {card.styles && (
+          <div className="style-picker" role="group" aria-label="일러스트 스타일">
+            {['기본', ...card.styles.map((_, i) => `스타일 ${i + 1}`)].map((label, i) => (
+              <button
+                key={label}
+                type="button"
+                aria-pressed={styleIndex === i}
+                onClick={() => setStyleIndex(i)}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
+        )}
       </div>
 
       <div className="detail-text">
-        <h2 id="card-detail-name">{card.name}</h2>
+        <h2 id="card-detail-name">{view.name}</h2>
+        {view.name !== card.name && <p className="original-name">{card.name}의 다른 스타일</p>}
         <dl className="detail-meta">
           <div>
             <dt>클래스</dt>
@@ -156,7 +190,12 @@ function CardDetailBody({ card, byId, onOpenCard }) {
         )}
 
         {flavour && <blockquote className="flavour">{flavour}</blockquote>}
-        {card.cv && <p className="cv">CV {card.cv}</p>}
+        {(view.cv || view.illustrator) && (
+          <p className="credits">
+            {view.cv && <span>CV {view.cv}</span>}
+            {view.illustrator && <span>일러스트 {view.illustrator}</span>}
+          </p>
+        )}
       </div>
 
       {glossary.length > 0 && (

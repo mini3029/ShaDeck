@@ -23,12 +23,15 @@ export function isFiltered(filters) {
   )
 }
 
-// 검색용 텍스트(이름 + 태그 제거한 능력 설명)를 미리 만들어 둔다.
+// 검색용 텍스트(이름 + 다른 스타일 이름 + 태그 제거한 능력 설명)를 미리 만들어 둔다.
 export function indexCards(cards) {
-  return cards.map((card) => ({
-    ...card,
-    searchText: `${card.name}\n${plainSkill(card.skill)}`.toLowerCase(),
-  }))
+  return cards.map((card) => {
+    const styleNames = (card.styles ?? []).map((style) => style.name ?? '')
+    return {
+      ...card,
+      searchText: [card.name, ...styleNames, plainSkill(card.skill)].join('\n').toLowerCase(),
+    }
+  })
 }
 
 const matches = (selected, value) => selected.length === 0 || selected.includes(value)
