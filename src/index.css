@@ -1,0 +1,21 @@
+:root {
+  font-family: system-ui, 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
+  color: #e8e6f0;
+  background: #14121c;
+}
+
+body {
+  margin: 0;
+}
+
+.app {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 2rem 1rem;
+}
+
+.disclaimer {
+  margin-top: 3rem;
+  font-size: 0.8rem;
+  opacity: 0.6;
+}
