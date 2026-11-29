@@ -125,7 +125,6 @@ function CardDetailBody({ card, byId, onOpenCard }) {
 
       <div className="detail-text">
         <h2 id="card-detail-name">{view.name}</h2>
-        {view.name !== card.name && <p className="original-name">{card.name}의 다른 스타일</p>}
         <dl className="detail-meta">
           <div>
             <dt>클래스</dt>
