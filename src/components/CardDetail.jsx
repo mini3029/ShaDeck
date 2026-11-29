@@ -114,7 +114,11 @@ function CardDetailBody({ card, byId, onOpenCard }) {
                 key={label}
                 type="button"
                 aria-pressed={styleIndex === i}
-                onClick={() => setStyleIndex(i)}
+                onClick={() => {
+                  // 스타일을 바꾸면 진화 전 이미지부터 보여 준다
+                  setStyleIndex(i)
+                  setShowEvo(false)
+                }}
               >
                 {label}
               </button>
