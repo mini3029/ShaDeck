@@ -52,3 +52,10 @@ export const SET_BY_ID = Object.fromEntries(SETS.map((s) => [s.id, s]))
 // 10은 "10 이상"
 export const COSTS = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
 export const MAX_COST_BUTTON = 10
+
+// 덱 해시의 대전 형식 값 (3 = 인피니티는 사용하지 않음)
+export const BATTLE_FORMATS = [
+  { id: 1, name: '로테이션' },
+  { id: 2, name: '언리미티드' },
+  { id: 4, name: '스타터' },
+]
