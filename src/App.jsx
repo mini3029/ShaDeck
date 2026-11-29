@@ -1,111 +1,64 @@
-import { useDeferredValue, useEffect, useMemo, useState } from 'react'
-import CardDetail from './components/CardDetail'
-import CardGrid from './components/CardGrid'
-import ClassStrip from './components/ClassStrip'
-import FilterPanel from './components/FilterPanel'
-import { EMPTY_FILTERS, filterCards, indexCards, isFiltered } from './lib/filterCards'
+import { useCards } from './lib/useCards'
+import { useHashTab } from './lib/useHashTab'
+import CardDatabase from './pages/CardDatabase'
+import DeckBuilder from './pages/DeckBuilder'
 import './App.css'
 
-const CARDS_URL = `${import.meta.env.BASE_URL}data/cards.json`
-
-function useCards() {
-  const [state, setState] = useState({ cards: [], status: 'loading' })
-
-  useEffect(() => {
-    let cancelled = false
-    fetch(CARDS_URL)
-      .then((res) => {
-        if (!res.ok) throw new Error(`HTTP ${res.status}`)
-        return res.json()
-      })
-      .then((data) => !cancelled && setState({ cards: indexCards(data), status: 'ready' }))
-      .catch(() => !cancelled && setState({ cards: [], status: 'error' }))
-    return () => {
-      cancelled = true
-    }
-  }, [])
-
-  return state
-}
+const TABS = [
+  { id: 'cards', name: '카드 DB' },
+  { id: 'decks', name: '덱 빌더' },
+]
+const TAB_IDS = TABS.map((t) => t.id)
 
 function App() {
-  const { cards, status } = useCards()
-  const [filters, setFilters] = useState(EMPTY_FILTERS)
-  const [selected, setSelected] = useState(null)
-  const [filtersOpen, setFiltersOpen] = useState(false)
-  const deferredFilters = useDeferredValue(filters)
-
-  const visible = useMemo(() => filterCards(cards, deferredFilters), [cards, deferredFilters])
-  const reset = () => setFilters(EMPTY_FILTERS)
+  const { cards, byId, status } = useCards()
+  const [tab, setTab] = useHashTab(TAB_IDS, 'cards')
 
   return (
     <div className="app">
       <header className="site-header">
         <h1 className="logo">ShaDeck</h1>
-        <input
-          type="search"
-          className="search"
-          placeholder="카드 이름이나 능력으로 검색"
-          aria-label="카드 검색"
-          value={filters.query}
-          onChange={(e) => setFilters({ ...filters, query: e.target.value })}
-        />
+        <nav className="tabs" aria-label="메뉴">
+          {TABS.map((t) => (
+            <a
+              key={t.id}
+              href={`#${t.id}`}
+              className="tab"
+              aria-current={tab === t.id ? 'page' : undefined}
+              onClick={(e) => {
+                e.preventDefault()
+                setTab(t.id)
+              }}
+            >
+              {t.name}
+            </a>
+          ))}
+        </nav>
       </header>
 
-      <ClassStrip
-        selected={filters.classes}
-        onChange={(classes) => setFilters({ ...filters, classes })}
-      />
-
-      <div className="layout">
-        <button
-          type="button"
-          className="filter-toggle"
-          aria-expanded={filtersOpen}
-          aria-controls="filter-panel"
-          onClick={() => setFiltersOpen((open) => !open)}
-        >
-          {filtersOpen ? '상세 필터 닫기' : '상세 필터 열기'}
-        </button>
-        <FilterPanel
-          id="filter-panel"
-          filters={filters}
-          onChange={setFilters}
-          open={filtersOpen}
-        />
-
-        <main className="results">
-          {status === 'loading' && <p className="status">카드 목록을 불러오는 중입니다.</p>}
-          {status === 'error' && (
-            <p className="status">
-              카드 목록을 불러오지 못했습니다. 네트워크 연결을 확인하고 새로고침해 주세요.
-            </p>
-          )}
-          {status === 'ready' && (
-            <>
-              <div className="results-bar">
-                <p aria-live="polite">
-                  카드 <strong>{visible.length}</strong>장
-                </p>
-                {isFiltered(filters) && (
-                  <button type="button" className="text-button" onClick={reset}>
-                    필터 초기화
-                  </button>
-                )}
-              </div>
-              <CardGrid cards={visible} onSelect={setSelected} onReset={reset} />
-            </>
-          )}
-        </main>
-      </div>
+      <main>
+        {status === 'loading' && <p className="status">카드 목록을 불러오는 중입니다.</p>}
+        {status === 'error' && (
+          <p className="status">
+            카드 목록을 불러오지 못했습니다. 네트워크 연결을 확인하고 새로고침해 주세요.
+          </p>
+        )}
+        {/* 탭을 오가도 검색어·필터가 유지되도록 두 탭 모두 마운트해 두고 숨김 처리 */}
+        {status === 'ready' && (
+          <>
+            <div hidden={tab !== 'cards'}>
+              <CardDatabase cards={cards} byId={byId} />
+            </div>
+            <div hidden={tab !== 'decks'}>
+              <DeckBuilder />
+            </div>
+          </>
+        )}
+      </main>
 
       <footer className="disclaimer">
         비공식 팬 사이트입니다. 모든 카드 이미지와 텍스트의 권리는 Cygames, Inc.에 있습니다.
       </footer>
-
-      {selected && (
-        <CardDetail key={selected.id} card={selected} onClose={() => setSelected(null)} />
-      )}
     </div>
   )
 }

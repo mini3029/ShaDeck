@@ -20,7 +20,7 @@ npm run dev
 
 ```bash
 pip install requests
-python scripts/db_crawl.py    # raw/shadowverse_wb_total_db.json 생성
+python scripts/db_crawl.py    # raw/ 에 카드 DB + 카드 관계·키워드 메타데이터 저장
 python scripts/img_crawl.py   # raw/shadowverse_images/ 에 카드 이미지 저장 (선택)
 python scripts/build_cards.py # public/data/cards.json 생성 (사이트가 사용하는 데이터)
 ```
