@@ -15,6 +15,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 DB_PATH = ROOT / "raw" / "shadowverse_wb_total_db.json"
 META_PATH = ROOT / "raw" / "shadowverse_wb_meta.json"
+STARTER_PATH = ROOT / "raw" / "shadowverse_wb_starter_db.json"
 OUTPUT_PATH = ROOT / "public" / "data" / "cards.json"
 
 TOKEN_SET_ID = 90000
@@ -166,6 +167,19 @@ def main():
         ids_by_name.setdefault(card["common"]["name"], []).append(card["common"]["card_id"])
 
     cards = [convert(card, meta, ids_by_name, keyword_names) for card in db.values()]
+
+    # 스타터 모드는 같은 카드를 별도 ID(86xxxxxx)로 쓴다 → 원래 카드에 starterId로 연결 (덱 해시 변환용)
+    if STARTER_PATH.exists():
+        with open(STARTER_PATH, "r", encoding="utf-8") as f:
+            starter = json.load(f)
+        starter_id_by_original = {
+            c["common"]["original_card_id"]: c["common"]["card_id"]
+            for c in starter.values()
+            if c["common"].get("original_card_id")
+        }
+        for card in cards:
+            if card["id"] in starter_id_by_original:
+                card["starterId"] = starter_id_by_original[card["id"]]
     # 비용 → 클래스 → 카드 ID 순 (토큰은 맨 뒤)
     cards.sort(key=lambda x: (x.get("token", False), x["cost"], x["class"], x["id"]))
 
@@ -174,9 +188,11 @@ def main():
         json.dump(cards, f, ensure_ascii=False, separators=(",", ":"))
 
     tokens = sum(1 for c in cards if c.get("token"))
+    starters = sum(1 for c in cards if "starterId" in c)
     size_kb = OUTPUT_PATH.stat().st_size / 1024
     print(
-        f"System: {len(cards) - tokens} cards + {tokens} tokens written to {OUTPUT_PATH} ({size_kb:.0f} KB)"
+        f"System: {len(cards) - tokens} cards + {tokens} tokens ({starters} with starterId) "
+        f"written to {OUTPUT_PATH} ({size_kb:.0f} KB)"
     )
 
 

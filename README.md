@@ -12,6 +12,7 @@ Shadowverse: Worlds Beyond 카드 검색 · 덱 빌더 웹사이트 (개발 중)
 ```bash
 npm install
 npm run dev
+npm test        # 단위 테스트 (vitest)
 ```
 
 ## 카드 데이터 갱신
@@ -20,7 +21,8 @@ npm run dev
 
 ```bash
 pip install requests
-python scripts/db_crawl.py    # raw/ 에 카드 DB + 카드 관계·키워드 메타데이터 저장
+python scripts/db_crawl.py    # raw/ 에 카드 DB + 카드 관계·키워드 메타데이터 + 스타터 카드 저장
+                              # (--starter: 스타터 카드만)
 python scripts/img_crawl.py   # raw/shadowverse_images/ 에 카드 이미지 저장 (선택)
 python scripts/build_cards.py # public/data/cards.json 생성 (사이트가 사용하는 데이터)
 ```
