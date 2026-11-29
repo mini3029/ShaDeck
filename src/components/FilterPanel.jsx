@@ -1,4 +1,4 @@
-import { COSTS, MAX_COST_BUTTON, RARITIES, SETS, TYPES } from '../constants'
+import { CLASSES, COSTS, MAX_COST_BUTTON, RARITIES, SETS, TYPES } from '../constants'
 
 const toggle = (list, value) =>
   list.includes(value) ? list.filter((v) => v !== value) : [...list, value]
@@ -13,6 +13,7 @@ function ChipGroup({ legend, options, selected, onToggle, className = '' }) {
             key={opt.id}
             type="button"
             className="chip"
+            style={opt.color ? { '--chip-color': opt.color } : undefined}
             aria-pressed={selected.includes(opt.id)}
             onClick={() => onToggle(opt.id)}
           >
@@ -24,11 +25,32 @@ function ChipGroup({ legend, options, selected, onToggle, className = '' }) {
   )
 }
 
+export function SearchBox({ value, onChange }) {
+  return (
+    <input
+      type="search"
+      className="search"
+      placeholder="카드 이름이나 능력으로 검색"
+      aria-label="카드 검색"
+      value={value}
+      onChange={(e) => onChange(e.target.value)}
+    />
+  )
+}
+
 export default function FilterPanel({ id, filters, onChange, open }) {
   const set = (key, value) => onChange({ ...filters, [key]: value })
 
   return (
     <aside id={id} className={`filter-panel${open ? ' is-open' : ''}`} aria-label="카드 필터">
+      <ChipGroup
+        legend="클래스"
+        options={CLASSES}
+        selected={filters.classes}
+        onToggle={(v) => set('classes', toggle(filters.classes, v))}
+        className="class-group"
+      />
+
       <fieldset className="filter-group">
         <legend>비용</legend>
         <div className="cost-gems">
@@ -51,22 +73,21 @@ export default function FilterPanel({ id, filters, onChange, open }) {
         legend="종류"
         options={TYPES}
         selected={filters.types}
-        onToggle={(id) => set('types', toggle(filters.types, id))}
+        onToggle={(v) => set('types', toggle(filters.types, v))}
       />
 
       <ChipGroup
         legend="레어도"
         options={RARITIES}
         selected={filters.rarities}
-        onToggle={(id) => set('rarities', toggle(filters.rarities, id))}
-        className="rarity-group"
+        onToggle={(v) => set('rarities', toggle(filters.rarities, v))}
       />
 
       <ChipGroup
         legend="카드팩"
         options={SETS}
         selected={filters.sets}
-        onToggle={(id) => set('sets', toggle(filters.sets, id))}
+        onToggle={(v) => set('sets', toggle(filters.sets, v))}
         className="set-group"
       />
 

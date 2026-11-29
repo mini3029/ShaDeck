@@ -10,6 +10,12 @@ export function plainSkill(text) {
   return text.replace(TAG_PATTERN, ' ').replace(/[ \t]+/g, ' ').trim()
 }
 
+// 텍스트에 나오는 키워드 이름 목록 (중복 제거, 등장 순서 유지)
+export function keywordsIn(text) {
+  const found = [...(text ?? '').matchAll(/<color=[^>]*>(.*?)<\/color>/gs)].map((m) => m[1])
+  return [...new Set(found)]
+}
+
 // 능력 텍스트를 <hr> 기준 블록으로 나누고, 각 블록을 일반 텍스트/키워드 조각으로 쪼갠다.
 export function parseSkill(text) {
   if (!text) return []

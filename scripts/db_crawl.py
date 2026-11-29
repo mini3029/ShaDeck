@@ -1,6 +1,8 @@
 """Shadowverse: Worlds Beyond 카드 DB 수집 스크립트.
 
-공식 카드 목록 API를 30장 단위로 순회하여 raw/shadowverse_wb_total_db.json 에 저장한다.
+공식 카드 목록 API를 30장 단위로 순회하여 아래 두 파일로 저장한다.
+- raw/shadowverse_wb_total_db.json : 카드 상세 (card_details, 토큰 포함)
+- raw/shadowverse_wb_meta.json     : 카드 간 관계, 특수 효과, 종족/키워드/카드팩 이름
 실행: python scripts/db_crawl.py
 """
 import json
@@ -12,6 +14,7 @@ import requests
 
 RAW_DIR = Path(__file__).resolve().parent.parent / "raw"
 OUTPUT_PATH = RAW_DIR / "shadowverse_wb_total_db.json"
+META_PATH = RAW_DIR / "shadowverse_wb_meta.json"
 
 headers = {
     "accept": "application/json, text/plain, */*",
@@ -25,10 +28,17 @@ BASE_URL = "https://shadowverse-wb.com/web/CardList/cardList?class=0,1,2,3,4,5,6
 PAGE_SIZE = 30
 MAX_CARDS = 10000
 
+# 페이지마다 반복되는 이름 사전류 (마지막 응답 값으로 덮어씀)
+NAME_TABLES = ("tribe_names", "card_set_names", "skill_names", "skill_replace_text_names")
+
 
 def main():
     RAW_DIR.mkdir(exist_ok=True)
-    total_database = {}
+    card_details = {}
+    meta = {
+        "relations": {},  # card_id → {related_card_ids, specific_effect_card_ids}
+        "specific_effects": {},  # effect_id → {specific_effect_type, cost, skill_text}
+    }
     current_offset = 0
 
     print("System: Starting Korean DB collection.")
@@ -41,21 +51,31 @@ def main():
             print(f"Error: Failed to request data. Status code: {response.status_code}")
             break
 
-        card_details = response.json().get("data", {}).get("card_details", {})
-        if not card_details:
+        data = response.json().get("data") or {}
+        page_details = data.get("card_details") or {}
+        if not page_details:
             print("System: No more data found. Collection complete.")
             break
 
-        total_database.update(card_details)
-        print(f"System: Added {len(card_details)} cards. Total cards: {len(total_database)}")
+        card_details.update(page_details)
+        meta["relations"].update(data.get("cards") or {})
+        meta["specific_effects"].update(data.get("specific_effect_card_info") or {})
+        for key in NAME_TABLES:
+            if data.get(key):
+                meta[key] = data[key]
+
+        print(f"System: Added {len(page_details)} cards. Total cards: {len(card_details)}")
 
         current_offset += PAGE_SIZE
         time.sleep(random.uniform(2.0, 4.0))
 
     with open(OUTPUT_PATH, "w", encoding="utf-8") as f:
-        json.dump(total_database, f, ensure_ascii=False, indent=4)
+        json.dump(card_details, f, ensure_ascii=False, indent=4)
+    with open(META_PATH, "w", encoding="utf-8") as f:
+        json.dump(meta, f, ensure_ascii=False, indent=4)
 
-    print(f"System: Collection finished. Total {len(total_database)} cards saved to '{OUTPUT_PATH}'.")
+    print(f"System: Collection finished. Total {len(card_details)} cards saved to '{OUTPUT_PATH}'.")
+    print(f"System: Relations for {len(meta['relations'])} cards saved to '{META_PATH}'.")
 
 
 if __name__ == "__main__":
