@@ -140,7 +140,8 @@ def main():
         ids_by_name.setdefault(card["common"]["name"], []).append(card["common"]["card_id"])
 
     cards = [convert(card, meta, ids_by_name, keyword_names) for card in db.values()]
-    cards.sort(key=lambda x: (x.get("token", False), x["class"], x["cost"], x["id"]))
+    # 비용 → 클래스 → 카드 ID 순 (토큰은 맨 뒤)
+    cards.sort(key=lambda x: (x.get("token", False), x["cost"], x["class"], x["id"]))
 
     OUTPUT_PATH.parent.mkdir(parents=True, exist_ok=True)
     with open(OUTPUT_PATH, "w", encoding="utf-8") as f:
