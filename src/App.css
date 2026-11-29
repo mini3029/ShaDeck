@@ -298,6 +298,65 @@
   text-underline-offset: 3px;
 }
 
+/* ---------- 페이지 이동 ---------- */
+.page-status {
+  margin-left: 0.75rem;
+  font-size: 0.85rem;
+}
+
+.pagination {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: 2rem;
+}
+
+.pagination ol {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.page-number,
+.page-step {
+  min-width: 2.25rem;
+  height: 2.25rem;
+  padding: 0 0.6rem;
+  font-size: 0.9rem;
+  background: none;
+  border: 1px solid transparent;
+  border-radius: 6px;
+}
+
+.page-number:hover,
+.page-step:hover:not(:disabled) {
+  background: var(--ink-raised);
+}
+
+.page-number[aria-current='page'] {
+  color: var(--ink);
+  font-weight: 600;
+  background: var(--gold);
+}
+
+.page-step {
+  border-color: var(--ink-line);
+}
+
+.page-step:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.page-gap {
+  padding: 0 0.25rem;
+  color: var(--muted);
+}
+
 .card-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
@@ -782,6 +841,16 @@
 }
 
 @media (max-width: 480px) {
+  .pagination {
+    gap: 0.25rem;
+  }
+
+  .page-number,
+  .page-step {
+    min-width: 2rem;
+    padding: 0 0.4rem;
+  }
+
   .class-group .chips {
     grid-template-columns: repeat(2, 1fr);
   }
