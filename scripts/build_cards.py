@@ -32,12 +32,13 @@ def clean_skill(text):
     return RIDX_PATTERN.sub("", text or "").strip()
 
 
-def evo_image_hash(evo):
-    if isinstance(evo, list) and evo:
-        return evo[0].get("card_image_hash")
+def evo_info(evo):
+    """진화 정보는 응답에 따라 dict 또는 [dict] 형태로 온다."""
+    if isinstance(evo, list):
+        return evo[0] if evo else {}
     if isinstance(evo, dict):
-        return evo.get("card_image_hash")
-    return None
+        return evo
+    return {}
 
 
 def build_links(texts, related_ids, ids_by_name, keyword_names):
@@ -109,9 +110,11 @@ def convert(card, meta, ids_by_name, keyword_names):
     if card_type == "follower":
         result["atk"] = c["atk"]
         result["life"] = c["life"]
-        evo_hash = evo_image_hash(card.get("evo"))
-        if evo_hash:
-            result["evoImage"] = evo_hash
+        evo = evo_info(card.get("evo"))
+        if evo.get("card_image_hash"):
+            result["evoImage"] = evo["card_image_hash"]
+        if evo.get("flavour_text"):
+            result["evoFlavour"] = evo["flavour_text"]
     if tribes:
         result["tribes"] = tribes
     if related:

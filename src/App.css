@@ -339,7 +339,8 @@
 
 /* ---------- 카드 상세 ---------- */
 .card-detail {
-  width: min(70rem, calc(100vw - 2rem));
+  /* 키워드 설명 칸이 없는 카드는 좁게, 있으면 그만큼 넓게 */
+  width: min(52rem, calc(100vw - 2rem));
   max-height: calc(100vh - 2rem);
   padding: 0;
   color: var(--parchment);
@@ -347,6 +348,10 @@
   border: 1px solid var(--ink-line);
   border-top: 3px solid var(--class-color);
   border-radius: 8px;
+}
+
+.card-detail:has(.has-glossary) {
+  width: min(70rem, calc(100vw - 2rem));
 }
 
 .card-detail::backdrop {
