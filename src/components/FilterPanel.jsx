@@ -1,4 +1,5 @@
-import { CLASSES, COSTS, MAX_COST_BUTTON, RARITIES, SETS, TYPES } from '../constants'
+import { CLASSES, COSTS, MAX_COST_BUTTON, RARITIES, TYPES } from '../constants'
+import { toggleGroup } from '../lib/setGroups'
 
 const toggle = (list, value) =>
   list.includes(value) ? list.filter((v) => v !== value) : [...list, value]
@@ -25,6 +26,50 @@ function ChipGroup({ legend, options, selected, onToggle, className = '' }) {
   )
 }
 
+// 카드팩: 로테이션 / 언리미티드 묶음. 묶음 제목을 누르면 그 묶음 전체 선택·해제.
+function SetGroups({ groups, selected, onChange }) {
+  const sections = [
+    { key: 'rotation', label: '로테이션', sets: groups.rotation },
+    { key: 'unlimited', label: '언리미티드', sets: groups.unlimited },
+  ].filter((section) => section.sets.length > 0)
+
+  return (
+    <fieldset className="filter-group set-group">
+      <legend>카드팩</legend>
+      {sections.map((section) => {
+        const ids = section.sets.map((s) => s.id)
+        const allSelected = ids.every((id) => selected.includes(id))
+        return (
+          <div key={section.key} className="set-section">
+            <button
+              type="button"
+              className="set-section-title"
+              aria-pressed={allSelected}
+              title={`${section.label} 카드팩 ${allSelected ? '전체 해제' : '전체 선택'}`}
+              onClick={() => onChange(toggleGroup(selected, ids))}
+            >
+              {section.label}
+            </button>
+            <div className="chips">
+              {section.sets.map((opt) => (
+                <button
+                  key={opt.id}
+                  type="button"
+                  className="chip"
+                  aria-pressed={selected.includes(opt.id)}
+                  onClick={() => onChange(toggle(selected, opt.id))}
+                >
+                  {opt.name}
+                </button>
+              ))}
+            </div>
+          </div>
+        )
+      })}
+    </fieldset>
+  )
+}
+
 export function SearchBox({ value, onChange }) {
   return (
     <input
@@ -38,7 +83,7 @@ export function SearchBox({ value, onChange }) {
   )
 }
 
-export default function FilterPanel({ id, filters, onChange, open }) {
+export default function FilterPanel({ id, filters, onChange, open, setGroups }) {
   const set = (key, value) => onChange({ ...filters, [key]: value })
 
   return (
@@ -83,12 +128,10 @@ export default function FilterPanel({ id, filters, onChange, open }) {
         onToggle={(v) => set('rarities', toggle(filters.rarities, v))}
       />
 
-      <ChipGroup
-        legend="카드팩"
-        options={SETS}
+      <SetGroups
+        groups={setGroups}
         selected={filters.sets}
-        onToggle={(v) => set('sets', toggle(filters.sets, v))}
-        className="set-group"
+        onChange={(sets) => set('sets', sets)}
       />
 
       <label className="rotation-toggle">
