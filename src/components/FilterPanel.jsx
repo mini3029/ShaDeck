@@ -133,15 +133,6 @@ export default function FilterPanel({ id, filters, onChange, open, setGroups }) 
         selected={filters.sets}
         onChange={(sets) => set('sets', sets)}
       />
-
-      <label className="rotation-toggle">
-        <input
-          type="checkbox"
-          checked={filters.rotationOnly}
-          onChange={(e) => set('rotationOnly', e.target.checked)}
-        />
-        로테이션 카드만
-      </label>
     </aside>
   )
 }

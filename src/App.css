@@ -273,23 +273,10 @@
   text-underline-offset: 3px;
 }
 
-.rotation-toggle {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  font-size: 0.9rem;
-  cursor: pointer;
-}
-
-.rotation-toggle input {
-  width: 1rem;
-  height: 1rem;
-  accent-color: var(--gold);
-}
-
 /* ---------- 결과 ---------- */
 .results {
   min-width: 0;
+  container-type: inline-size;
 }
 
 .results-bar {
@@ -378,9 +365,11 @@
   color: var(--muted);
 }
 
+/* 한 페이지 48장이 마지막 줄까지 꽉 차도록 열 수를 48의 약수(6·4·3열)로 고정.
+   목록 영역 너비 기준(컨테이너 쿼리)이라 사이드바 유무와 상관없이 맞춰진다. */
 .card-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  grid-template-columns: repeat(6, minmax(0, 1fr));
   gap: 1rem 0.75rem;
   margin: 0;
   padding: 0;
@@ -760,6 +749,18 @@
   border-top: 1px solid var(--ink-line);
 }
 
+@container (max-width: 760px) {
+  .card-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+@container (max-width: 440px) {
+  .card-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
 /* ---------- 반응형 ---------- */
 @media (max-width: 1100px) {
   .detail-body.has-glossary {
@@ -835,7 +836,6 @@
   }
 
   .card-grid {
-    grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
     gap: 0.75rem 0.5rem;
   }
 
