@@ -5,6 +5,8 @@ import FilterPanel, { SearchBox } from '../components/FilterPanel'
 import Pagination from '../components/Pagination'
 import { EMPTY_FILTERS, filterCards, isFiltered } from '../lib/filterCards'
 import { clampPage, pageCount, pageSlice } from '../lib/pagination'
+import { groupSets } from '../lib/setGroups'
+import { SETS } from '../constants'
 
 // 2·3·4·6·8열 어느 쪽이어도 마지막 줄이 꽉 차는 수
 const PAGE_SIZE = 48
@@ -18,6 +20,7 @@ export default function CardDatabase({ cards, byId }) {
   const [history, setHistory] = useState([])
   const deferredFilters = useDeferredValue(filters)
 
+  const setGroups = useMemo(() => groupSets(SETS, cards), [cards])
   const visible = useMemo(() => filterCards(cards, deferredFilters), [cards, deferredFilters])
   const totalPages = pageCount(visible.length, PAGE_SIZE)
   const currentPage = clampPage(page, visible.length, PAGE_SIZE)
@@ -53,6 +56,7 @@ export default function CardDatabase({ cards, byId }) {
           filters={filters}
           onChange={updateFilters}
           open={filtersOpen}
+          setGroups={setGroups}
         />
       </div>
 

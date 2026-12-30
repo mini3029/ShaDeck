@@ -252,6 +252,27 @@
   background: var(--parchment);
 }
 
+.set-section + .set-section {
+  margin-top: 0.85rem;
+}
+
+/* 묶음 제목: 누르면 묶음 전체 선택·해제 */
+.set-section-title {
+  display: block;
+  margin: 0 0 0.3rem;
+  padding: 0.1rem 0;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--gold);
+  background: none;
+  border: 0;
+}
+
+.set-section-title:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
 .rotation-toggle {
   display: flex;
   align-items: center;
