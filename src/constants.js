@@ -34,6 +34,7 @@ export const RARITY_BY_ID = Object.fromEntries(RARITIES.map((r) => [r.id, r]))
 
 // 최신 팩이 위로 오도록 역순 정렬
 export const SETS = [
+  { id: 10011, name: '반짝반짝 눈꽃 축제' },
   { id: 10010, name: '니겔헤리아 신살 사건' },
   { id: 10009, name: '아즈볼트의 귀환자' },
   { id: 10008, name: '운명을 잇는 이야기' },
