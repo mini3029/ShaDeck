@@ -1,6 +1,7 @@
 import { useDeferredValue, useMemo, useRef, useState } from 'react'
 import CardDetail from '../components/CardDetail'
 import CardGrid from '../components/CardGrid'
+import Disclaimer from '../components/Disclaimer'
 import FilterPanel, { SearchBox } from '../components/FilterPanel'
 import Pagination from '../components/Pagination'
 import { EMPTY_FILTERS, filterCards, isFiltered } from '../lib/filterCards'
@@ -32,9 +33,13 @@ export default function CardDatabase({ cards, byId }) {
     setPage(1)
   }
   const reset = () => updateFilters(EMPTY_FILTERS)
+  // 데스크톱은 카드 목록 영역만 스크롤되고, 모바일은 페이지 전체가 스크롤된다
   const goToPage = (next) => {
     setPage(next)
-    resultsRef.current?.scrollIntoView({ block: 'start' })
+    const results = resultsRef.current
+    if (!results) return
+    if (results.scrollHeight > results.clientHeight) results.scrollTo({ top: 0 })
+    else results.scrollIntoView({ block: 'start' })
   }
   const current = history.length ? byId.get(history[history.length - 1]) : null
 
@@ -78,6 +83,7 @@ export default function CardDatabase({ cards, byId }) {
         </div>
         <CardGrid cards={pageCards} onSelect={(card) => setHistory([card.id])} onReset={reset} />
         <Pagination page={currentPage} totalPages={totalPages} onChange={goToPage} />
+        <Disclaimer />
       </section>
 
       {current && (

@@ -46,19 +46,15 @@ function App() {
         {/* 탭을 오가도 검색어·필터가 유지되도록 두 탭 모두 마운트해 두고 숨김 처리 */}
         {status === 'ready' && (
           <>
-            <div hidden={tab !== 'cards'}>
+            <div className="tab-panel" hidden={tab !== 'cards'}>
               <CardDatabase cards={cards} byId={byId} />
             </div>
-            <div hidden={tab !== 'decks'}>
+            <div className="tab-panel" hidden={tab !== 'decks'}>
               <DeckBuilder />
             </div>
           </>
         )}
       </main>
-
-      <footer className="disclaimer">
-        비공식 팬 사이트입니다. 모든 카드 이미지와 텍스트의 권리는 Cygames, Inc.에 있습니다.
-      </footer>
     </div>
   )
 }
