@@ -8,7 +8,6 @@ export const EMPTY_FILTERS = {
   types: [],
   rarities: [],
   sets: [],
-  rotationOnly: false,
 }
 
 export function isFiltered(filters) {
@@ -18,8 +17,7 @@ export function isFiltered(filters) {
     filters.costs.length > 0 ||
     filters.types.length > 0 ||
     filters.rarities.length > 0 ||
-    filters.sets.length > 0 ||
-    filters.rotationOnly
+    filters.sets.length > 0
   )
 }
 
@@ -46,7 +44,6 @@ export function filterCards(cards, filters) {
     if (!matches(filters.types, card.type)) return false
     if (!matches(filters.rarities, card.rarity)) return false
     if (!matches(filters.sets, card.set)) return false
-    if (filters.rotationOnly && !card.rotation) return false
     return terms.every((term) => card.searchText.includes(term))
   })
 }
