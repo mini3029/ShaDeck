@@ -1,5 +1,5 @@
 import { CLASSES, COSTS, MAX_COST_BUTTON, RARITIES, TYPES } from '../constants'
-import { toggleGroup } from '../lib/setGroups'
+import { isPresetActive, togglePreset } from '../lib/setGroups'
 
 const toggle = (list, value) =>
   list.includes(value) ? list.filter((v) => v !== value) : [...list, value]
@@ -26,46 +26,54 @@ function ChipGroup({ legend, options, selected, onToggle, className = '' }) {
   )
 }
 
-// 카드팩: 로테이션 / 언리미티드 묶음. 묶음 제목을 누르면 그 묶음 전체 선택·해제.
+// 카드팩: 맨 위 단축 버튼(전체 / 로테이션)으로 묶음을 한 번에 선택·해제,
+// 그 아래 로테이션 / 로테이션 외 묶음 (제목은 구분용)
 function SetGroups({ groups, selected, onChange }) {
   const sections = [
     { key: 'rotation', label: '로테이션', sets: groups.rotation },
-    { key: 'unlimited', label: '언리미티드', sets: groups.unlimited },
+    { key: 'unlimited', label: '로테이션 외', sets: groups.unlimited },
   ].filter((section) => section.sets.length > 0)
+
+  const rotationIds = groups.rotation.map((s) => s.id)
+  const presets = [
+    { key: 'all', label: '전체', ids: [...rotationIds, ...groups.unlimited.map((s) => s.id)] },
+    { key: 'rotation', label: '로테이션', ids: rotationIds },
+  ]
 
   return (
     <fieldset className="filter-group set-group">
       <legend>카드팩</legend>
-      {sections.map((section) => {
-        const ids = section.sets.map((s) => s.id)
-        const allSelected = ids.every((id) => selected.includes(id))
-        return (
-          <div key={section.key} className="set-section">
-            <button
-              type="button"
-              className="set-section-title"
-              aria-pressed={allSelected}
-              title={`${section.label} 카드팩 ${allSelected ? '전체 해제' : '전체 선택'}`}
-              onClick={() => onChange(toggleGroup(selected, ids))}
-            >
-              {section.label}
-            </button>
-            <div className="chips">
-              {section.sets.map((opt) => (
-                <button
-                  key={opt.id}
-                  type="button"
-                  className="chip"
-                  aria-pressed={selected.includes(opt.id)}
-                  onClick={() => onChange(toggle(selected, opt.id))}
-                >
-                  {opt.name}
-                </button>
-              ))}
-            </div>
+      <div className="chips format-chips">
+        {presets.map((preset) => (
+          <button
+            key={preset.key}
+            type="button"
+            className="chip"
+            aria-pressed={isPresetActive(selected, preset.ids)}
+            onClick={() => onChange(togglePreset(selected, preset.ids))}
+          >
+            {preset.label}
+          </button>
+        ))}
+      </div>
+      {sections.map((section) => (
+        <div key={section.key} className="set-section">
+          <p className="set-section-title">{section.label}</p>
+          <div className="chips">
+            {section.sets.map((opt) => (
+              <button
+                key={opt.id}
+                type="button"
+                className="chip"
+                aria-pressed={selected.includes(opt.id)}
+                onClick={() => onChange(toggle(selected, opt.id))}
+              >
+                {opt.name}
+              </button>
+            ))}
           </div>
-        )
-      })}
+        </div>
+      ))}
     </fieldset>
   )
 }
